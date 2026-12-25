@@ -4,9 +4,13 @@ A local-first personal bookshelf and PDF reading studio with a 3D hardcover read
 
 ## Running Locally
 
+You need [Bun](https://bun.sh), because `npm install` currently stops on a dependency conflict.
+
 ```bash
-npm install
-npm run dev
+git clone https://github.com/thedirtyastro/the-growth-self.git
+cd the-growth-self
+bun install
+bun run dev
 ```
 
 Open `http://localhost:3000`.
@@ -14,10 +18,13 @@ Open `http://localhost:3000`.
 ### Unit Tests & Type Checking
 
 ```bash
-npx tsx --test src/lib/domain/domain.test.ts
-npm run lint
-npm run build
+bunx tsx --test src/lib/domain/domain.test.ts
+bunx tsx --test src/lib/domain/reading/reading.test.ts
+bun run lint
+bun run build
 ```
+
+No API key is needed. `.env.example` comes from the AI Studio template, and the app doesn't read its values.
 
 ## Architecture & Assumptions
 
@@ -27,3 +34,5 @@ npm run build
 - **PDF Rendering & Scanned PDFs**: Powered by `pdfjs-dist` running in a dedicated module worker (`pdf.worker.min.mjs`) with an LRU page render queue. If a PDF lacks an embedded text layer (scanned pages), the reader surfaces an **Area Highlight** rectangle tool and explains that text selection requires a text-based PDF.
 - **3D Hardcover Engine & Automatic Fallback**: Lazy-loaded on `/read/:id` with Three.js (`RoomEnvironment` studio lighting, custom GLSL cylindrical page-turn shader, opening/closing sequences, and screen-projected hybrid DOM text/highlight layers). Automatically detects software WebGL for safe frame pacing and falls back seamlessly to the editorial `FlatReader` if WebGL is unavailable, context is lost, or single-page/flat mode is chosen.
 - **Optional Metadata Lookup**: Disabled by default (`settings.metadataLookup = false`). When enabled in Preferences, only title and author text are sent to Open Library; PDFs never leave the device.
+
+See [CHANGES.md](CHANGES.md) for how reading position, coverage and completion are tracked.
